@@ -1,0 +1,122 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "move_entities"
+        }
+    },
+    "testCases": {
+        "all entities dead loops through and returns cleanly": {
+            "setup": {
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "value": [
+                            0,
+                            0,
+                            0,
+                            0
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_index",
+                        "value": {
+                            "eq": 3
+                        }
+                    }
+                ],
+                "register": {
+                    "X": {
+                        "value": {
+                            "eq": 4
+                        }
+                    }
+                }
+            }
+        },
+        "one live entity mid travel is advanced during the loop": {
+            "setup": {
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "value": [
+                            0,
+                            0,
+                            1,
+                            0
+                        ]
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 2,
+                        "value": 5
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 2,
+                        "value": 2
+                    },
+                    {
+                        "label": "ent_speed",
+                        "offset": 2,
+                        "value": 2
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 2,
+                        "value": 4
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 2,
+                        "value": 4
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_off",
+                        "offset": 2,
+                        "value": {
+                            "eq": 7
+                        }
+                    },
+                    {
+                        "label": "ent_index",
+                        "value": {
+                            "eq": 3
+                        }
+                    }
+                ],
+                "register": {
+                    "X": {
+                        "value": {
+                            "eq": 4
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$0100"
+                    },
+                    "size": "$100"
+                }
+            ]
+        }
+    }
+}

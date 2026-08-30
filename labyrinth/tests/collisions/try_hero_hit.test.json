@@ -1,0 +1,116 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "try_hero_hit"
+        }
+    },
+    "testCases": {
+        "monster_dead_no_effect": {
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 0 },
+                    { "label": "hero_hit", "value": 7 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 0 } },
+                    { "label": "hero_hit", "value": { "eq": 7 } }
+                ]
+            }
+        },
+        "monster_alive_no_overlap": {
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 1 },
+                    { "label": "hero_hit", "value": 7 },
+                    { "label": "ent_px_lo", "offset": 0, "value": 200 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 10 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 1 } },
+                    { "label": "hero_hit", "value": { "eq": 7 } }
+                ]
+            }
+        },
+        "monster_alive_overlap_sets_hero_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 1 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "ent_px_lo", "offset": 0, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 1 } },
+                    { "label": "hero_hit", "value": { "eq": 1 } }
+                ]
+            }
+        },
+        "monster_b_alive_overlap_sets_hero_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 2 }
+                },
+                "memory": [
+                    { "label": "ent_alive", "offset": 2, "value": 1 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "ent_px_lo", "offset": 0, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 2, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 2, "value": 0 },
+                    { "label": "ent_py", "offset": 2, "value": 50 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 2, "value": { "eq": 1 } },
+                    { "label": "hero_hit", "value": { "eq": 1 } }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "WRITE_TO_READONLY_MEMORY",
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$100"
+                    },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

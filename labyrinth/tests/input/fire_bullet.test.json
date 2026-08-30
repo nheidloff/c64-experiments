@@ -1,0 +1,122 @@
+{
+    "$schema": "../../../../6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "fire_bullet"
+        }
+    },
+    "testCases": {
+        "bullet already alive: no-op": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 3, "value": 1 },
+                    { "label": "hero_facing", "value": 4 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 5 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 6 },
+                    { "label": "ent_cell_x", "offset": 3, "value": 9 },
+                    { "label": "ent_cell_y", "offset": 3, "value": 9 },
+                    { "label": "ent_dir", "offset": 3, "value": 0 },
+                    { "label": "ent_off", "offset": 3, "value": 7 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 1 } },
+                    { "label": "ent_cell_x", "offset": 3, "value": { "eq": 9 } },
+                    { "label": "ent_cell_y", "offset": 3, "value": { "eq": 9 } },
+                    { "label": "ent_dir", "offset": 3, "value": { "eq": 0 } },
+                    { "label": "ent_off", "offset": 3, "value": { "eq": 7 } }
+                ]
+            }
+        },
+        "bullet dead but hero facing none: no-op": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "hero_facing", "value": 0 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 5 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 6 },
+                    { "label": "ent_cell_x", "offset": 3, "value": 9 },
+                    { "label": "ent_cell_y", "offset": 3, "value": 9 },
+                    { "label": "ent_dir", "offset": 3, "value": 0 },
+                    { "label": "ent_off", "offset": 3, "value": 7 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 0 } },
+                    { "label": "ent_cell_x", "offset": 3, "value": { "eq": 9 } },
+                    { "label": "ent_cell_y", "offset": 3, "value": { "eq": 9 } },
+                    { "label": "ent_dir", "offset": 3, "value": { "eq": 0 } },
+                    { "label": "ent_off", "offset": 3, "value": { "eq": 7 } }
+                ]
+            }
+        },
+        "bullet dead and hero facing up: launches bullet from hero cell": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "hero_facing", "value": 1 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 5 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 6 },
+                    { "label": "ent_cell_x", "offset": 3, "value": 9 },
+                    { "label": "ent_cell_y", "offset": 3, "value": 9 },
+                    { "label": "ent_dir", "offset": 3, "value": 0 },
+                    { "label": "ent_off", "offset": 3, "value": 7 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 1 } },
+                    { "label": "ent_dir", "offset": 3, "value": { "eq": 1 } },
+                    { "label": "ent_cell_x", "offset": 3, "value": { "eq": 5 } },
+                    { "label": "ent_cell_y", "offset": 3, "value": { "eq": 6 } },
+                    { "label": "ent_off", "offset": 3, "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "bullet dead and hero facing right: latches direction and resets offset": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "hero_facing", "value": 4 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 2 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 3 },
+                    { "label": "ent_cell_x", "offset": 3, "value": 0 },
+                    { "label": "ent_cell_y", "offset": 3, "value": 0 },
+                    { "label": "ent_dir", "offset": 3, "value": 0 },
+                    { "label": "ent_off", "offset": 3, "value": 5 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 1 } },
+                    { "label": "ent_dir", "offset": 3, "value": { "eq": 4 } },
+                    { "label": "ent_cell_x", "offset": 3, "value": { "eq": 2 } },
+                    { "label": "ent_cell_y", "offset": 3, "value": { "eq": 3 } },
+                    { "label": "ent_off", "offset": 3, "value": { "eq": 0 } }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "WRITE_TO_READONLY_MEMORY",
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$100"
+                    },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

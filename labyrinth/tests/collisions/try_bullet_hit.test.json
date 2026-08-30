@@ -1,0 +1,133 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "try_bullet_hit"
+        }
+    },
+    "testCases": {
+        "monster_dead_no_effect": {
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 0 },
+                    { "label": "ent_alive", "offset": 3, "value": 1 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 0 } },
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 1 } }
+                ]
+            }
+        },
+        "monster_alive_bullet_dead_no_effect": {
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 1 },
+                    { "label": "ent_alive", "offset": 3, "value": 0 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 1 } },
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "monster_and_bullet_alive_no_overlap": {
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 1 },
+                    { "label": "ent_alive", "offset": 3, "value": 1 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 200 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 3, "value": 10 },
+                    { "label": "ent_px_hi", "offset": 3, "value": 0 },
+                    { "label": "ent_py", "offset": 3, "value": 50 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 1 } },
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 1 } }
+                ]
+            }
+        },
+        "monster_and_bullet_alive_overlap_kills_both": {
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 1 },
+                    { "label": "ent_alive", "offset": 3, "value": 1 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 3, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 3, "value": 0 },
+                    { "label": "ent_py", "offset": 3, "value": 50 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 0 } },
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "monster_b_and_bullet_alive_overlap_kills_both": {
+            "setup": {
+                "register": {
+                    "X": { "value": 2 }
+                },
+                "memory": [
+                    { "label": "ent_alive", "offset": 2, "value": 1 },
+                    { "label": "ent_alive", "offset": 3, "value": 1 },
+                    { "label": "ent_px_lo", "offset": 2, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 2, "value": 0 },
+                    { "label": "ent_py", "offset": 2, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 3, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 3, "value": 0 },
+                    { "label": "ent_py", "offset": 3, "value": 50 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 2, "value": { "eq": 0 } },
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 0 } }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "WRITE_TO_READONLY_MEMORY",
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$100"
+                    },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

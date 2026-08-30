@@ -1,0 +1,185 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "apply_hero_dir"
+        }
+    },
+    "testCases": {
+        "no wanted direction leaves ent_dir untouched": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "wanted_dir",
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 2
+                    },
+                    {
+                        "label": "hero_facing",
+                        "value": 2
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 1
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": {
+                            "eq": 2
+                        }
+                    },
+                    {
+                        "label": "hero_facing",
+                        "value": {
+                            "eq": 2
+                        }
+                    }
+                ]
+            }
+        },
+        "wanted direction adopted when the neighbour is open": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "wanted_dir",
+                        "value": 4
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 0
+                    },
+                    {
+                        "label": "hero_facing",
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 1
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": {
+                            "eq": 4
+                        }
+                    },
+                    {
+                        "label": "hero_facing",
+                        "value": {
+                            "eq": 4
+                        }
+                    }
+                ]
+            }
+        },
+        "wanted direction rejected when blocked, stays latched": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "wanted_dir",
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 2
+                    },
+                    {
+                        "label": "hero_facing",
+                        "value": 2
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 1
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": {
+                            "eq": 2
+                        }
+                    },
+                    {
+                        "label": "hero_facing",
+                        "value": {
+                            "eq": 2
+                        }
+                    },
+                    {
+                        "label": "wanted_dir",
+                        "value": {
+                            "eq": 1
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$0100"
+                    },
+                    "size": "$100"
+                }
+            ]
+        }
+    }
+}

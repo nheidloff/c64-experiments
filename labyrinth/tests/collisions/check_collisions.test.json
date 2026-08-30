@@ -1,0 +1,214 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "check_collisions"
+        }
+    },
+    "testCases": {
+        "no_activity_nothing_changes": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 0 },
+                    { "label": "ent_alive", "offset": 2, "value": 0 },
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "gold_taken", "value": 0 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "level_won", "value": 0 },
+                    { "label": "ent_off", "offset": 0, "value": 0 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 1 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 1 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 0 } },
+                    { "label": "ent_alive", "offset": 2, "value": { "eq": 0 } },
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 0 } },
+                    { "label": "hero_hit", "value": { "eq": 0 } },
+                    { "label": "level_won", "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "bullet_kills_monster_a_hero_untouched": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 1 },
+                    { "label": "ent_alive", "offset": 2, "value": 0 },
+                    { "label": "ent_alive", "offset": 3, "value": 1 },
+                    { "label": "gold_taken", "value": 0 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "level_won", "value": 0 },
+                    { "label": "ent_off", "offset": 0, "value": 0 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 1 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 1 },
+                    { "label": "ent_px_lo", "offset": 0, "value": 200 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 200 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 3, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 3, "value": 0 },
+                    { "label": "ent_py", "offset": 3, "value": 50 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 0 } },
+                    { "label": "ent_alive", "offset": 3, "value": { "eq": 0 } },
+                    { "label": "hero_hit", "value": { "eq": 0 } },
+                    { "label": "level_won", "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "hero_hit_by_monster_a": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 1 },
+                    { "label": "ent_alive", "offset": 2, "value": 0 },
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "gold_taken", "value": 0 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "level_won", "value": 0 },
+                    { "label": "ent_off", "offset": 0, "value": 0 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 1 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 1 },
+                    { "label": "ent_px_lo", "offset": 0, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": { "eq": 1 } },
+                    { "label": "hero_hit", "value": { "eq": 1 } },
+                    { "label": "level_won", "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "gold_pickup_on_correct_cell_sets_level_won": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 0 },
+                    { "label": "ent_alive", "offset": 2, "value": 0 },
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "gold_taken", "value": 0 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "level_won", "value": 0 },
+                    { "label": "ent_off", "offset": 0, "value": 0 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 18 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 8 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "level_won", "value": { "eq": 1 } }
+                ]
+            }
+        },
+        "gold_already_taken_no_win": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 0 },
+                    { "label": "ent_alive", "offset": 2, "value": 0 },
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "gold_taken", "value": 1 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "level_won", "value": 0 },
+                    { "label": "ent_off", "offset": 0, "value": 0 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 18 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 8 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "level_won", "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "hero_mid_move_on_gold_cell_no_win": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 0 },
+                    { "label": "ent_alive", "offset": 2, "value": 0 },
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "gold_taken", "value": 0 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "level_won", "value": 0 },
+                    { "label": "ent_off", "offset": 0, "value": 3 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 18 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 8 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "level_won", "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "wrong_cell_x_no_win": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 0 },
+                    { "label": "ent_alive", "offset": 2, "value": 0 },
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "gold_taken", "value": 0 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "level_won", "value": 0 },
+                    { "label": "ent_off", "offset": 0, "value": 0 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 17 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 8 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "level_won", "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "wrong_cell_y_no_win": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_alive", "offset": 1, "value": 0 },
+                    { "label": "ent_alive", "offset": 2, "value": 0 },
+                    { "label": "ent_alive", "offset": 3, "value": 0 },
+                    { "label": "gold_taken", "value": 0 },
+                    { "label": "hero_hit", "value": 0 },
+                    { "label": "level_won", "value": 0 },
+                    { "label": "ent_off", "offset": 0, "value": 0 },
+                    { "label": "ent_cell_x", "offset": 0, "value": 18 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 7 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "level_won", "value": { "eq": 0 } }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "WRITE_TO_READONLY_MEMORY",
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$100"
+                    },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,86 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "dir_if_legal"
+        }
+    },
+    "testCases": {
+        "candidate direction is legal": {
+            "setup": {
+                "register": {
+                    "A": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "legal_mask", "value": "%0001" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 1 } },
+                    "P": {
+                        "Zero": { "value": { "eq": false } }
+                    }
+                }
+            }
+        },
+        "candidate direction is blocked returns zero": {
+            "setup": {
+                "register": {
+                    "A": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "legal_mask", "value": "%1110" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 0 } },
+                    "P": {
+                        "Zero": { "value": { "eq": true } }
+                    }
+                }
+            }
+        },
+        "no-direction candidate always returns zero": {
+            "$comment": [
+                "DIR_NONE (0) is a valid candidate value passed by chase_pick when the hero",
+                "shares the monster's row or column; it must short-circuit to 0 even though",
+                "legal_mask is wide open."
+            ],
+            "setup": {
+                "register": {
+                    "A": { "value": 0 }
+                },
+                "memory": [
+                    { "label": "legal_mask", "value": "%1111" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 0 } },
+                    "P": {
+                        "Zero": { "value": { "eq": true } }
+                    }
+                }
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": { "address": "$100" },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

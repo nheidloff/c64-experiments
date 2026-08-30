@@ -1,0 +1,576 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "move_entity"
+        }
+    },
+    "testCases": {
+        "dead entity does nothing": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 0,
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": 7
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 2
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": {
+                            "eq": 7
+                        }
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": {
+                            "eq": 2
+                        }
+                    }
+                ]
+            }
+        },
+        "mid travel forward stays inside the cell": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": 5
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 4
+                    },
+                    {
+                        "label": "ent_speed",
+                        "offset": 0,
+                        "value": 3
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 1
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": {
+                            "eq": 8
+                        }
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": {
+                            "eq": 1
+                        }
+                    }
+                ]
+            }
+        },
+        "forward travel past the far edge hands over to the next cell": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": 22
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 4
+                    },
+                    {
+                        "label": "ent_speed",
+                        "offset": 0,
+                        "value": 3
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 1
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": {
+                            "eq": 0
+                        }
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": {
+                            "eq": 2
+                        }
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": {
+                            "eq": 1
+                        }
+                    }
+                ]
+            }
+        },
+        "backward travel mid cell subtracts offset": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": 5
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_speed",
+                        "offset": 0,
+                        "value": 3
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 3
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": {
+                            "eq": 2
+                        }
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": {
+                            "eq": 3
+                        }
+                    }
+                ]
+            }
+        },
+        "aligned then backward direction crosses into the new cell": {
+            "$comment": [
+                "Column 1 is walled off inside the pillar rows in the shipped maze, so this",
+                "uses column 4 instead, which has a passage gap through row 2."
+            ],
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_speed",
+                        "offset": 0,
+                        "value": 3
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 4
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 3
+                    },
+                    {
+                        "label": "wanted_dir",
+                        "value": 0
+                    },
+                    {
+                        "label": "hero_facing",
+                        "value": 1
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": {
+                            "eq": 13
+                        }
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": {
+                            "eq": 2
+                        }
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": {
+                            "eq": 4
+                        }
+                    }
+                ]
+            }
+        },
+        "aligned and blocked stops the entity": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "wanted_dir",
+                        "value": 0
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": {
+                            "eq": 0
+                        }
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": {
+                            "eq": 0
+                        }
+                    },
+                    {
+                        "label": "ent_alive",
+                        "offset": 0,
+                        "value": {
+                            "eq": 1
+                        }
+                    }
+                ]
+            }
+        },
+        "aligned and blocked bullet is absorbed by the wall": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 3
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 3,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 3,
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 3,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 3,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 3,
+                        "value": 1
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 3,
+                        "value": {
+                            "eq": 0
+                        }
+                    }
+                ]
+            }
+        },
+        "aligned with no direction does nothing": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "wanted_dir",
+                        "value": 0
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": {
+                            "eq": 0
+                        }
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": {
+                            "eq": 0
+                        }
+                    }
+                ]
+            }
+        },
+        "hero at a boundary with an already-latched direction starts travelling": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_alive",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 4
+                    },
+                    {
+                        "label": "ent_speed",
+                        "offset": 0,
+                        "value": 3
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "wanted_dir",
+                        "value": 0
+                    },
+                    {
+                        "label": "hero_facing",
+                        "value": 4
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": {
+                            "eq": 4
+                        }
+                    },
+                    {
+                        "label": "ent_off",
+                        "offset": 0,
+                        "value": {
+                            "eq": 3
+                        }
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": {
+                            "eq": 1
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$0100"
+                    },
+                    "size": "$100"
+                }
+            ]
+        }
+    }
+}

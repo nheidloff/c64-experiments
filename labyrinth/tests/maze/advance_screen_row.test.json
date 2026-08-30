@@ -1,0 +1,51 @@
+{
+    "$schema": "../../../6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "advance_screen_row"
+        }
+    },
+    "testCases": {
+        "no carry: both pointers advance by 40 within the same page": {
+            "setup": {
+                "memory": [
+                    { "label": "screen_ptr", "value": ["$00", "$10"] },
+                    { "label": "color_ptr", "value": ["$00", "$20"] }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "screen_ptr", "value": [{ "eq": "$28" }, { "eq": "$10" }] },
+                    { "label": "color_ptr", "value": [{ "eq": "$28" }, { "eq": "$20" }] }
+                ]
+            }
+        },
+        "carry: low byte overflow ripples into the high byte for both pointers": {
+            "setup": {
+                "memory": [
+                    { "label": "screen_ptr", "value": ["$E0", "$10"] },
+                    { "label": "color_ptr", "value": ["$F5", "$20"] }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "screen_ptr", "value": [{ "eq": "$08" }, { "eq": "$11" }] },
+                    { "label": "color_ptr", "value": [{ "eq": "$1D" }, { "eq": "$21" }] }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "WRITE_TO_READONLY_MEMORY",
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                { "start": { "address": "$100" }, "size": "$100" },
+                { "detect": true }
+            ]
+        }
+    }
+}

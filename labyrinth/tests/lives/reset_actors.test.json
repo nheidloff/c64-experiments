@@ -1,0 +1,105 @@
+{
+    "$schema": "../../../../6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "reset_actors"
+        }
+    },
+    "testCases": {
+        "resets from garbage state": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_dir", "value": [9, 9, 9, 9] },
+                    { "label": "ent_off", "value": [9, 9, 9, 9] },
+                    { "label": "ent_alive", "value": [9, 9, 9, 9] },
+                    { "label": "ent_cell_x", "value": [99, 99, 99, 99] },
+                    { "label": "ent_cell_y", "value": [99, 99, 99, 99] },
+                    { "label": "ent_speed", "value": [99, 99, 99, 99] },
+                    { "label": "wanted_dir", "value": 9 },
+                    { "label": "hero_facing", "value": 9 },
+                    { "label": "hero_hit", "value": 9 },
+                    { "label": "level_won", "value": 9 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_dir", "value": [{ "eq": 0 }, { "eq": 0 }, { "eq": 0 }, { "eq": 0 }] },
+                    { "label": "ent_off", "value": [{ "eq": 0 }, { "eq": 0 }, { "eq": 0 }, { "eq": 0 }] },
+                    { "label": "ent_alive", "value": [{ "eq": 1 }, { "eq": 1 }, { "eq": 1 }, { "eq": 0 }] },
+                    { "label": "ent_cell_x", "value": [{ "eq": 1 }, { "eq": 11 }, { "eq": 1 }] },
+                    { "label": "ent_cell_y", "value": [{ "eq": 1 }, { "eq": 1 }, { "eq": 5 }] },
+                    { "label": "ent_speed", "value": [{ "eq": 3 }, { "eq": 2 }, { "eq": 2 }, { "eq": 6 }] },
+                    { "label": "wanted_dir", "value": { "eq": 0 } },
+                    { "label": "hero_facing", "value": { "eq": 4 } },
+                    { "label": "hero_hit", "value": { "eq": 0 } },
+                    { "label": "level_won", "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "resets when already clean": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_dir", "value": [0, 0, 0, 0] },
+                    { "label": "ent_off", "value": [0, 0, 0, 0] },
+                    { "label": "ent_alive", "value": [0, 0, 0, 0] },
+                    { "label": "ent_cell_x", "value": [0, 0, 0, 0] },
+                    { "label": "ent_cell_y", "value": [0, 0, 0, 0] },
+                    { "label": "ent_speed", "value": [0, 0, 0, 0] },
+                    { "label": "wanted_dir", "value": 0 },
+                    { "label": "hero_facing", "value": 0 },
+                    { "label": "hero_hit", "value": 1 },
+                    { "label": "level_won", "value": 1 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_alive", "value": [{ "eq": 1 }, { "eq": 1 }, { "eq": 1 }, { "eq": 0 }] },
+                    { "label": "ent_cell_x", "value": [{ "eq": 1 }, { "eq": 11 }, { "eq": 1 }] },
+                    { "label": "ent_cell_y", "value": [{ "eq": 1 }, { "eq": 1 }, { "eq": 5 }] },
+                    { "label": "ent_speed", "value": [{ "eq": 3 }, { "eq": 2 }, { "eq": 2 }, { "eq": 6 }] },
+                    { "label": "hero_facing", "value": { "eq": 4 } },
+                    { "label": "hero_hit", "value": { "eq": 0 } },
+                    { "label": "level_won", "value": { "eq": 0 } }
+                ]
+            }
+        },
+        "overwrites all-ones (max byte) entity state": {
+            "setup": {
+                "memory": [
+                    { "label": "ent_dir", "value": [255, 255, 255, 255] },
+                    { "label": "ent_off", "value": [255, 255, 255, 255] },
+                    { "label": "ent_alive", "value": [255, 255, 255, 255] },
+                    { "label": "ent_speed", "value": [255, 255, 255, 255] }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_dir", "value": [{ "eq": 0 }, { "eq": 0 }, { "eq": 0 }, { "eq": 0 }] },
+                    { "label": "ent_off", "value": [{ "eq": 0 }, { "eq": 0 }, { "eq": 0 }, { "eq": 0 }] },
+                    { "label": "ent_alive", "value": [{ "eq": 1 }, { "eq": 1 }, { "eq": 1 }, { "eq": 0 }] },
+                    { "label": "ent_speed", "value": [{ "eq": 3 }, { "eq": 2 }, { "eq": 2 }, { "eq": 6 }] }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "WRITE_TO_READONLY_MEMORY",
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$100"
+                    },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

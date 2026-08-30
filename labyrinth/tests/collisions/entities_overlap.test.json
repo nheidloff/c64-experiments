@@ -1,0 +1,240 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "entities_overlap"
+        }
+    },
+    "testCases": {
+        "exact_overlap_dx0_dy0_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": true } } }
+                }
+            }
+        },
+        "dx_10_within_threshold_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 110 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": true } } }
+                }
+            }
+        },
+        "dx_11_at_threshold_no_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 111 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": false } } }
+                }
+            }
+        },
+        "dx_neg10_within_threshold_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 90 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": true } } }
+                }
+            }
+        },
+        "dx_neg11_at_threshold_no_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 89 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": false } } }
+                }
+            }
+        },
+        "dy_10_within_threshold_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 60 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": true } } }
+                }
+            }
+        },
+        "dy_11_at_threshold_no_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 61 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": false } } }
+                }
+            }
+        },
+        "dy_neg10_within_threshold_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 40 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": true } } }
+                }
+            }
+        },
+        "dy_neg11_at_threshold_no_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 0 },
+                    { "label": "ent_py", "offset": 0, "value": 39 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 100 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": false } } }
+                }
+            }
+        },
+        "px_hi_diff_out_of_range_no_hit": {
+            "setup": {
+                "register": {
+                    "X": { "value": 0 },
+                    "Y": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_px_lo", "offset": 0, "value": 50 },
+                    { "label": "ent_px_hi", "offset": 0, "value": 2 },
+                    { "label": "ent_py", "offset": 0, "value": 50 },
+                    { "label": "ent_px_lo", "offset": 1, "value": 50 },
+                    { "label": "ent_px_hi", "offset": 1, "value": 0 },
+                    { "label": "ent_py", "offset": 1, "value": 50 }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "P": { "Carry": { "value": { "eq": false } } }
+                }
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "WRITE_TO_READONLY_MEMORY",
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$100"
+                    },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

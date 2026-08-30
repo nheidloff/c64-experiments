@@ -1,0 +1,78 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "random_pick"
+        }
+    },
+    "testCases": {
+        "start direction is already legal, no scan needed": {
+            "$comment": [
+                "rnd=0 -> (rnd>>2)&3=0 -> start=DIR_UP(1); legal_mask has UP set so the",
+                "first probe hits immediately."
+            ],
+            "setup": {
+                "memory": [
+                    { "label": "rnd", "value": 0 },
+                    { "label": "legal_mask", "value": "%0001" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 1 } }
+                }
+            }
+        },
+        "start direction blocked, scans forward to next legal one": {
+            "$comment": [
+                "rnd=0 -> start=DIR_UP(1), but only DOWN(2) is legal, so the scan must",
+                "advance one step forward before finding it."
+            ],
+            "setup": {
+                "memory": [
+                    { "label": "rnd", "value": 0 },
+                    { "label": "legal_mask", "value": "%0010" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 2 } }
+                }
+            }
+        },
+        "scan wraps around from right back to up": {
+            "$comment": [
+                "rnd=$0C -> (rnd>>2)&3=3 -> start=DIR_RIGHT(4). Only UP(1) is legal, so the",
+                "scan must run off the end (past DIR_RIGHT) and wrap back to DIR_UP."
+            ],
+            "setup": {
+                "memory": [
+                    { "label": "rnd", "value": "$0C" },
+                    { "label": "legal_mask", "value": "%0001" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 1 } }
+                }
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": { "address": "$100" },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

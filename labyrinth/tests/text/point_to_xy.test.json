@@ -1,0 +1,90 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "point_to_xy"
+        }
+    },
+    "testCases": {
+        "origin x0 y0": {
+            "setup": {
+                "register": {
+                    "A": { "value": 0 },
+                    "Y": { "value": 0 }
+                }
+            },
+            "expected": {
+                "memory": [
+                    { "label": "temp_x", "value": { "eq": 0 } },
+                    { "label": "screen_ptr", "value": { "eq": "$00" } },
+                    { "label": "screen_ptr", "offset": 1, "value": { "eq": "$04" } },
+                    { "label": "color_ptr", "value": { "eq": "$00" } },
+                    { "label": "color_ptr", "offset": 1, "value": { "eq": "$D8" } }
+                ]
+            }
+        },
+        "last column row0": {
+            "setup": {
+                "register": {
+                    "A": { "value": 39 },
+                    "Y": { "value": 0 }
+                }
+            },
+            "expected": {
+                "memory": [
+                    { "label": "temp_x", "value": { "eq": 39 } },
+                    { "label": "screen_ptr", "value": { "eq": "$27" } },
+                    { "label": "screen_ptr", "offset": 1, "value": { "eq": "$04" } },
+                    { "label": "color_ptr", "value": { "eq": "$27" } },
+                    { "label": "color_ptr", "offset": 1, "value": { "eq": "$D8" } }
+                ]
+            }
+        },
+        "x plus row offset carries into hi byte": {
+            "setup": {
+                "register": {
+                    "A": { "value": 255 },
+                    "Y": { "value": 1 }
+                }
+            },
+            "expected": {
+                "memory": [
+                    { "label": "temp_x", "value": { "eq": 255 } },
+                    { "label": "screen_ptr", "value": { "eq": "$27" } },
+                    { "label": "screen_ptr", "offset": 1, "value": { "eq": "$05" } },
+                    { "label": "color_ptr", "value": { "eq": "$27" } },
+                    { "label": "color_ptr", "offset": 1, "value": { "eq": "$D9" } }
+                ]
+            }
+        },
+        "last row x0": {
+            "setup": {
+                "register": {
+                    "A": { "value": 0 },
+                    "Y": { "value": 24 }
+                }
+            },
+            "expected": {
+                "memory": [
+                    { "label": "temp_x", "value": { "eq": 0 } },
+                    { "label": "screen_ptr", "value": { "eq": "$C0" } },
+                    { "label": "screen_ptr", "offset": 1, "value": { "eq": "$07" } },
+                    { "label": "color_ptr", "value": { "eq": "$C0" } },
+                    { "label": "color_ptr", "offset": 1, "value": { "eq": "$DB" } }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                { "start": { "address": "$0100" }, "size": "$100" },
+                { "start": { "address": "$FFFA" }, "size": "$6" }
+            ]
+        }
+    }
+}

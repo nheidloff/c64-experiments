@@ -1,0 +1,118 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "cell_is_open"
+        }
+    },
+    "testCases": {
+        "open cell reports carry set": {
+            "setup": {
+                "register": {
+                    "A": {
+                        "value": 1
+                    },
+                    "Y": {
+                        "value": 1
+                    }
+                }
+            },
+            "expected": {
+                "register": {
+                    "P": {
+                        "Carry": {
+                            "value": {
+                                "eq": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "wall cell reports carry clear": {
+            "setup": {
+                "register": {
+                    "A": {
+                        "value": 0
+                    },
+                    "Y": {
+                        "value": 0
+                    }
+                }
+            },
+            "expected": {
+                "register": {
+                    "P": {
+                        "Carry": {
+                            "value": {
+                                "eq": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "gold marker cell counts as open": {
+            "setup": {
+                "register": {
+                    "A": {
+                        "value": 11
+                    },
+                    "Y": {
+                        "value": 5
+                    }
+                }
+            },
+            "expected": {
+                "register": {
+                    "P": {
+                        "Carry": {
+                            "value": {
+                                "eq": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "bottom border row is a wall": {
+            "setup": {
+                "register": {
+                    "A": {
+                        "value": 6
+                    },
+                    "Y": {
+                        "value": 6
+                    }
+                }
+            },
+            "expected": {
+                "register": {
+                    "P": {
+                        "Carry": {
+                            "value": {
+                                "eq": false
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$0100"
+                    },
+                    "size": "$100"
+                }
+            ]
+        }
+    }
+}

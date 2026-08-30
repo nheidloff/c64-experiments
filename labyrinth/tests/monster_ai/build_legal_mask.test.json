@@ -1,0 +1,92 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "build_legal_mask"
+        }
+    },
+    "testCases": {
+        "corridor cell has only left and right open": {
+            "$comment": [
+                "Real maze row y=3 is the fully open middle row; row y=2 and row y=4 both",
+                "have a wall directly above/below cell x=6, so only LEFT/RIGHT are legal.",
+                "legal_mask is not preset because the routine always zeroes it first."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 1, "value": 6 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 3 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "legal_mask", "value": { "eq": "%1100" } }
+                ],
+                "register": {
+                    "X": { "value": { "eq": 1 } }
+                }
+            }
+        },
+        "open crossroads cell has all four directions legal": {
+            "$comment": [
+                "Cell x=4,y=3 is open on all four sides in the shipped maze (row2 and row4",
+                "both have a passage gap at column 4, and row3 is the fully open row)."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 2 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 2, "value": 4 },
+                    { "label": "ent_cell_y", "offset": 2, "value": 3 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "legal_mask", "value": { "eq": "%1111" } }
+                ]
+            }
+        },
+        "vertical corridor only up and down open": {
+            "$comment": [
+                "Cell x=4,y=2 sits in a pillar-row gap: left (3,2) and right (5,2) are both",
+                "walls, only up (4,1, the fully open row) and down (4,3, the fully open row)",
+                "are passable."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 1, "value": 4 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 2 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "legal_mask", "value": { "eq": "%0011" } }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": { "address": "$100" },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

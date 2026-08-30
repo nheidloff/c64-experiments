@@ -1,0 +1,148 @@
+{
+    "$schema": "../../../6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "build_row"
+        }
+    },
+    "testCases": {
+        "mixed row translates wall gold and plain chars, including last column": {
+            "$comment": [
+                "maze_ptr points at a 20-byte scratch grid row placed at $2000.",
+                "Source row: # $ (space) . # (space x14) $  -- exercises wall, gold, a generic non-special char, and gold on the final (20th) column to check the y-loop boundary (cpy #GRID_WIDTH)."
+            ],
+            "setup": {
+                "memory": [
+                    { "label": "maze_ptr", "value": ["$00", "$20"] },
+                    {
+                        "address": "$2000",
+                        "value": ["$23", "$24", "$20", "$2E", "$23", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$24"]
+                    },
+                    {
+                        "label": "row_chars",
+                        "value": [
+                            "$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF",
+                            "$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF",
+                            "$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF",
+                            "$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF","$FF"
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "Y": { "value": { "eq": 20 } },
+                    "X": { "value": { "eq": 0 } },
+                    "A": { "value": { "eq": "$24" } }
+                },
+                "memory": [
+                    {
+                        "label": "row_chars",
+                        "value": [
+                            { "eq": "$A0" }, { "eq": "$A0" },
+                            { "eq": "$24" }, { "eq": "$24" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$A0" }, { "eq": "$A0" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$24" }, { "eq": "$24" }
+                        ]
+                    }
+                ]
+            }
+        },
+        "all-wall row fills every cell with CHAR_WALL": {
+            "setup": {
+                "memory": [
+                    { "label": "maze_ptr", "value": ["$00", "$20"] },
+                    {
+                        "address": "$2000",
+                        "value": ["$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23", "$23"]
+                    }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "Y": { "value": { "eq": 20 } },
+                    "X": { "value": { "eq": 0 } },
+                    "A": { "value": { "eq": "$A0" } }
+                },
+                "memory": [
+                    {
+                        "label": "row_chars",
+                        "value": [
+                            { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" },
+                            { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" },
+                            { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" },
+                            { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" },
+                            { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" },
+                            { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" },
+                            { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" },
+                            { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }, { "eq": "$A0" }
+                        ]
+                    }
+                ]
+            }
+        },
+        "all-space row fills every cell with CHAR_SPACE": {
+            "setup": {
+                "memory": [
+                    { "label": "maze_ptr", "value": ["$00", "$20"] },
+                    {
+                        "address": "$2000",
+                        "value": ["$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20", "$20"]
+                    }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "Y": { "value": { "eq": 20 } },
+                    "X": { "value": { "eq": 0 } },
+                    "A": { "value": { "eq": "$20" } }
+                },
+                "memory": [
+                    {
+                        "label": "row_chars",
+                        "value": [
+                            { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" },
+                            { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }, { "eq": "$20" }
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "WRITE_TO_READONLY_MEMORY",
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                { "start": { "address": "$100" }, "size": "$100" },
+                { "start": { "address": "$2000" }, "size": "$2020" },
+                { "detect": true }
+            ]
+        }
+    }
+}

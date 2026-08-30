@@ -1,0 +1,105 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "choose_monster_dir"
+        }
+    },
+    "testCases": {
+        "fresh start chases the hero down the open crossroads": {
+            "$comment": [
+                "ent_dir starts at DIR_NONE (no reversal filtering to apply). Monster A",
+                "sits on the fully-open crossroads cell (4,3); hero is at (2,3), 2 cells to",
+                "the left on the same row, so chase_pick prefers LEFT. rnd&3=1 (nonzero)",
+                "picks the chase branch instead of the random branch."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 0, "value": 2 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 3 },
+                    { "label": "ent_cell_x", "offset": 1, "value": 4 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 3 },
+                    { "label": "ent_dir", "offset": 1, "value": 0 },
+                    { "label": "rnd", "value": 1 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_dir", "offset": 1, "value": { "eq": 3 } }
+                ]
+            }
+        },
+        "quarter-frame random branch still respects the reversal filter": {
+            "$comment": [
+                "Monster A was moving LEFT and is still on the crossroads cell (4,3),",
+                "mask=%1111. The opposite of LEFT is RIGHT, so RIGHT is masked out first",
+                "(leaving %0111). rnd=4 -> rnd&3=0 takes the random branch instead of",
+                "chasing. Inside random_pick, rnd=4 -> start=DIR_DOWN(2), which is legal",
+                "in the filtered mask, so it is picked without needing to scan further."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 1, "value": 4 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 3 },
+                    { "label": "ent_dir", "offset": 1, "value": 3 },
+                    { "label": "rnd", "value": 4 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_dir", "offset": 1, "value": { "eq": 2 } }
+                ]
+            }
+        },
+        "continuing straight through a corridor keeps chasing": {
+            "$comment": [
+                "Monster A was already moving DOWN and is on the vertical-corridor cell",
+                "(4,2) whose only two exits are UP and DOWN. The reversal filter removes",
+                "UP (opposite of DOWN), leaving only DOWN legal. Hero is placed 2 cells",
+                "below on the same column so chase_pick's vertical candidate is DOWN,",
+                "which is legal, and rnd&3=1 takes the chase branch."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 0, "value": 4 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 4 },
+                    { "label": "ent_cell_x", "offset": 1, "value": 4 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 2 },
+                    { "label": "ent_dir", "offset": 1, "value": 2 },
+                    { "label": "rnd", "value": 1 }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    { "label": "ent_dir", "offset": 1, "value": { "eq": 2 } }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": { "address": "$100" },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}

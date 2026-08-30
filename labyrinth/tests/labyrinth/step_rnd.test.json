@@ -1,0 +1,113 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "step_rnd"
+        }
+    },
+    "testCases": {
+        "no wraparound low bit": {
+            "$comment": [
+                "rnd=$01 -> asl -> $02, bit7 was 0 so carry clear, no EOR feedback tap."
+            ],
+            "setup": {
+                "memory": [
+                    { "label": "rnd", "value": "$01" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": "$02" } }
+                },
+                "memory": [
+                    { "label": "rnd", "value": { "eq": "$02" } }
+                ]
+            }
+        },
+        "high bit set triggers feedback tap": {
+            "$comment": [
+                "rnd=$80 -> asl -> $00 with carry set (bit7 was 1) -> EOR #$1d applied."
+            ],
+            "setup": {
+                "memory": [
+                    { "label": "rnd", "value": "$80" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": "$1D" } }
+                },
+                "memory": [
+                    { "label": "rnd", "value": { "eq": "$1D" } }
+                ]
+            }
+        },
+        "zero stays zero": {
+            "$comment": [
+                "rnd=$00 -> asl -> $00, carry clear, no EOR: the LFSR would be stuck at zero, but",
+                "the caller seeds rnd with a non-zero raster value ORed with 1 so this state never",
+                "arises in the running game."
+            ],
+            "setup": {
+                "memory": [
+                    { "label": "rnd", "value": "$00" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": "$00" } }
+                },
+                "memory": [
+                    { "label": "rnd", "value": { "eq": "$00" } }
+                ]
+            }
+        },
+        "all bits set with feedback tap": {
+            "$comment": [
+                "rnd=$ff -> asl -> $fe with carry set -> EOR #$1d -> $e3."
+            ],
+            "setup": {
+                "memory": [
+                    { "label": "rnd", "value": "$FF" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": "$E3" } }
+                },
+                "memory": [
+                    { "label": "rnd", "value": { "eq": "$E3" } }
+                ]
+            }
+        },
+        "high bit set landing on zero after shift, no tap": {
+            "$comment": [
+                "rnd=$40 -> asl -> $80, bit7 of input was 0 so carry clear, no EOR even though",
+                "the shifted result has its own high bit set."
+            ],
+            "setup": {
+                "memory": [
+                    { "label": "rnd", "value": "$40" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": "$80" } }
+                },
+                "memory": [
+                    { "label": "rnd", "value": { "eq": "$80" } }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": ["WRITE_TO_READONLY_MEMORY", "ACCESS_TO_OUT_OF_SEGMENT"],
+            "ignoreList": [
+                { "start": { "address": "$0100" }, "size": "$0100" },
+                { "detect": true }
+            ]
+        }
+    }
+}

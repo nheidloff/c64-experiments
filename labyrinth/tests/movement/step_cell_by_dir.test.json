@@ -1,0 +1,158 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "step_cell_by_dir"
+        }
+    },
+    "testCases": {
+        "step right increments cell x": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 4
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 5
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 3
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": {
+                            "eq": 6
+                        }
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": {
+                            "eq": 3
+                        }
+                    }
+                ]
+            }
+        },
+        "step up decrements cell y": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 0
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_dir",
+                        "offset": 0,
+                        "value": 1
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": 5
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": 3
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 0,
+                        "value": {
+                            "eq": 5
+                        }
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 0,
+                        "value": {
+                            "eq": 2
+                        }
+                    }
+                ]
+            }
+        },
+        "step left from cell x zero wraps unsigned to 255": {
+            "setup": {
+                "register": {
+                    "X": {
+                        "value": 2
+                    }
+                },
+                "memory": [
+                    {
+                        "label": "ent_dir",
+                        "offset": 2,
+                        "value": 3
+                    },
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 2,
+                        "value": 0
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 2,
+                        "value": 4
+                    }
+                ]
+            },
+            "expected": {
+                "memory": [
+                    {
+                        "label": "ent_cell_x",
+                        "offset": 2,
+                        "value": {
+                            "eq": 255
+                        }
+                    },
+                    {
+                        "label": "ent_cell_y",
+                        "offset": 2,
+                        "value": {
+                            "eq": 4
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": {
+                        "address": "$0100"
+                    },
+                    "size": "$100"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,175 @@
+{
+    "$schema": "/private/tmp/6502_test_executor/schema/testcase.schema.json",
+    "target": {
+        "testType": "JSR",
+        "start": {
+            "label": "chase_pick"
+        }
+    },
+    "testCases": {
+        "horizontal gap dominates and is legal": {
+            "$comment": [
+                "Hero at (5,3), monster A at (2,3): hero is 3 cells to the right on the",
+                "same row (h_dist=3, v_dist=0), so horizontal is tried first and RIGHT is",
+                "legal -> returns DIR_RIGHT immediately."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 0, "value": 5 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 3 },
+                    { "label": "ent_cell_x", "offset": 1, "value": 2 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 3 },
+                    { "label": "legal_mask", "value": "%1000" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 4 } }
+                }
+            }
+        },
+        "vertical gap dominates and is legal": {
+            "$comment": [
+                "Hero at (2,1), monster A at (2,4): hero is 3 rows above on the same",
+                "column (h_dist=0, v_dist=3), so vertical is tried first and UP is legal."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 0, "value": 2 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 1 },
+                    { "label": "ent_cell_x", "offset": 1, "value": 2 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 4 },
+                    { "label": "legal_mask", "value": "%0001" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 1 } }
+                }
+            }
+        },
+        "preferred axis blocked falls back to the other axis": {
+            "$comment": [
+                "Hero at (5,5), monster A at (2,2): equal gaps (h_dist=v_dist=3) so",
+                "horizontal is tried first (RIGHT), but only DOWN is legal, so it falls",
+                "back to the vertical candidate."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 0, "value": 5 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 5 },
+                    { "label": "ent_cell_x", "offset": 1, "value": 2 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 2 },
+                    { "label": "legal_mask", "value": "%0010" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 2 } }
+                }
+            }
+        },
+        "vertical preferred but blocked falls back to horizontal": {
+            "$comment": [
+                "Hero at (4,5), monster A at (2,1): v_dist=4 > h_dist=2, so vertical",
+                "(DOWN) is tried first, but only RIGHT is legal, so it falls back to the",
+                "horizontal candidate."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 0, "value": 4 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 5 },
+                    { "label": "ent_cell_x", "offset": 1, "value": 2 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 1 },
+                    { "label": "legal_mask", "value": "%1000" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 4 } }
+                }
+            }
+        },
+        "neither preferred nor fallback direction is legal returns none": {
+            "$comment": [
+                "Same geometry as the horizontal-gap-dominates case, but legal_mask has",
+                "neither RIGHT nor any vertical bit set, so the routine gives up and",
+                "returns DIR_NONE with Zero set."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 0, "value": 5 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 3 },
+                    { "label": "ent_cell_x", "offset": 1, "value": 2 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 3 },
+                    { "label": "legal_mask", "value": "%0100" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 0 } },
+                    "P": {
+                        "Zero": { "value": { "eq": true } }
+                    }
+                }
+            }
+        },
+        "hero shares the monster's cell returns none": {
+            "$comment": [
+                "Hero and monster A occupy the same cell: both axes report DIR_NONE, so",
+                "the routine must return 0 regardless of how open legal_mask is."
+            ],
+            "setup": {
+                "register": {
+                    "X": { "value": 1 }
+                },
+                "memory": [
+                    { "label": "ent_cell_x", "offset": 0, "value": 4 },
+                    { "label": "ent_cell_y", "offset": 0, "value": 4 },
+                    { "label": "ent_cell_x", "offset": 1, "value": 4 },
+                    { "label": "ent_cell_y", "offset": 1, "value": 4 },
+                    { "label": "legal_mask", "value": "%1111" }
+                ]
+            },
+            "expected": {
+                "register": {
+                    "A": { "value": { "eq": 0 } },
+                    "P": {
+                        "Zero": { "value": { "eq": true } }
+                    }
+                }
+            }
+        }
+    },
+    "config": {
+        "testMemoryAccess": {
+            "feature": [
+                "ACCESS_TO_OUT_OF_SEGMENT"
+            ],
+            "ignoreList": [
+                {
+                    "start": { "address": "$100" },
+                    "size": "$100"
+                },
+                {
+                    "detect": true
+                }
+            ]
+        }
+    }
+}
